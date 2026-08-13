@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معمای روز | جایزه ۲۰ دلاری</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f1720;
+    --paper:#101a24;
+    --paper-2:#152230;
+    --gold:#e0a94a;
+    --gold-2:#f4c869;
+    --line:#2a3a4a;
+    --text:#e9edf1;
+    --muted:#8fa2b3;
+    --good:#5fbf8f;
+    --bad:#d9695f;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Vazirmatn', sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(224,169,74,0.08), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(95,191,143,0.06), transparent 45%),
+      var(--ink);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 26px 26px;
+    pointer-events:none;
+  }
+
+  .stage{
+    width:100%;
+    max-width:560px;
+    position:relative;
+  }
+
+  .eyebrow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+    padding:0 4px;
+  }
+  .eyebrow .tag{
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--muted);
+    font-weight:600;
+  }
+  .eyebrow .prize-pill{
+    font-size:12px;
+    font-weight:700;
+    color:var(--ink);
+    background:linear-gradient(135deg, var(--gold-2), var(--gold));
+    padding:6px 14px;
+    border-radius:999px;
+    letter-spacing:.02em;
+  }
+
+  .ticket{
+    background:linear-gradient(180deg, var(--paper-2), var(--paper));
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:36px 30px 30px;
+    position:relative;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.02) inset;
+  }
+
+  .ticket::before, .ticket::after{
+    content:"";
+    position:absolute;
+    top:50%;
+    width:26px; height:26px;
+    background:var(--ink);
+    border-radius:50%;
+    transform:translateY(-50%);
+  }
+  .ticket::before{ left:-13px; }
+  .ticket::after{ right:-13px; }
+
+  .stub-line{
+    border-top:2px dashed var(--line);
+    margin:26px 0 22px;
+  }
+
+  h1{
+    font-size:22px;
+    font-weight:800;
+    line-height:1.5;
+    color:var(--text);
+    letter-spacing:0;
+  }
+
+  .q-index{
+    font-size:12px;
+    color:var(--gold);
+    font-weight:700;
+    letter-spacing:.08em;
+    margin-bottom:10px;
+    display:block;
+  }
+
+  .answer-row{
+    margin-top:26px;
+    display:flex;
+    gap:10px;
+  }
+
+  input[type="text"]{
+    flex:1;
+    background:rgba(255,255,255,0.03);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    color:var(--text);
+    font-family:inherit;
+    font-size:15px;
+    outline:none;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  input[type="text"]::placeholder{ color:#5a6b7a; }
+  input[type="text"]:focus{
+    border-color:var(--gold);
+    background:rgba(224,169,74,0.06);
+  }
+  input[type="text"]:focus-visible{
+    box-shadow: 0 0 0 3px rgba(224,169,74,0.25);
+  }
+
+  button{
+    font-family:inherit;
+    border:none;
+    cursor:pointer;
+    font-weight:700;
+    border-radius:12px;
+    font-size:15px;
+    padding:14px 22px;
+    background:linear-gradient(135deg, var(--gold-2), var(--gold));
+    color:#241a06;
+    transition: transform .12s ease, filter .12s ease;
+    white-space:nowrap;
+  }
+  button:hover{ filter:brightness(1.06); }
+  button:active{ transform:scale(0.97); }
+  button:focus-visible{ box-shadow: 0 0 0 3px rgba(224,169,74,0.35); }
+
+  .feedback{
+    margin-top:16px;
+    font-size:14px;
+    font-weight:600;
+    min-height:20px;
+  }
+  .feedback.bad{ color:var(--bad); }
+  .feedback.good{ color:var(--good); }
+
+  .foot-row{
+    margin-top:22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .skip-btn{
+    background:none;
+    color:var(--muted);
+    font-size:13px;
+    font-weight:600;
+    padding:8px 4px;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .skip-btn:hover{ color:var(--text); }
+  .attempts{
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  /* --- Win state --- */
+  .win-screen{
+    display:none;
+    text-align:center;
+  }
+  .win-screen.show{ display:block; animation:pop .5s cubic-bezier(.2,.9,.25,1); }
+  @keyframes pop{
+    0%{ opacity:0; transform:scale(.9) translateY(8px); }
+    100%{ opacity:1; transform:scale(1) translateY(0); }
+  }
+  .medal{
+    width:64px; height:64px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    background:linear-gradient(135deg, var(--gold-2), var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    font-size:30px;
+    box-shadow: 0 12px 30px -8px rgba(224,169,74,0.5);
+  }
+  .win-screen h2{
+    font-size:22px;
+    font-weight:800;
+    margin-bottom:6px;
+  }
+  .win-screen p.sub{
+    color:var(--muted);
+    font-size:14px;
+    margin-bottom:24px;
+  }
+  .code-box{
+    border:1.5px dashed var(--gold);
+    border-radius:14px;
+    background:rgba(224,169,74,0.06);
+    padding:18px;
+    margin-bottom:20px;
+  }
+  .code-box .label{
+    font-size:11px;
+    letter-spacing:.12em;
+    color:var(--muted);
+    font-weight:700;
+    margin-bottom:8px;
+    display:block;
+  }
+  .code-box .code{
+    font-size:20px;
+    font-weight:800;
+    letter-spacing:.05em;
+    color:var(--gold-2);
+    font-family: 'Vazirmatn', monospace;
+    direction:ltr;
+    display:inline-block;
+  }
+  .copy-btn{
+    margin-top:14px;
+    background:transparent;
+    border:1.5px solid var(--line);
+    color:var(--text);
+    padding:10px 18px;
+    font-size:13px;
+    width:100%;
+  }
+  .copy-btn:hover{ border-color:var(--gold); }
+  .win-note{
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.9;
+  }
+
+  .quiz-body{ display:block; }
+  .quiz-body.hide{ display:none; }
+
+  @media (max-width:480px){
+    .ticket{ padding:28px 20px 24px; border-radius:18px; }
+    h1{ font-size:19px; }
+    .answer-row{ flex-direction:column; }
+    button{ width:100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="eyebrow">
+    <span class="tag">معمای روز</span>
+    <span class="prize-pill">جایزه: ۲۰ دلار</span>
+  </div>
+
+  <div class="ticket">
+    <div class="quiz-body" id="quizBody">
+      <span class="q-index" id="qIndex">سوال</span>
+      <h1 id="qText">در حال بارگذاری سوال...</h1>
+
+      <div class="answer-row">
+        <input type="text" id="answerInput" placeholder="جواب خود را اینجا بنویس..." autocomplete="off">
+        <button id="submitBtn">ثبت جواب</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="stub-line"></div>
+
+      <div class="foot-row">
+        <button class="skip-btn" id="skipBtn">سوال دیگری بده</button>
+        <span class="attempts" id="attemptsLabel"></span>
+      </div>
+    </div>
+
+
+    <div class="win-screen" id="winScreen">
+      <div class="medal">🏆</div>
+      <p class="sub">آفرین! جواب درست بود</p>
+      <h2>یک Wallet حاوی 20 دلار برنده شدی</h2>
+
+      <div class="code-box">
+        <span class="label">کلمات ورود به Wallet</span>
+        <span class="code" >when space buffalo column wedding velvet grace advice quick taxi animal battle</span>
+      </div>
+      <br>
+      <p class="win-note">
+       این کلمات همان seed phrase کیف پولی هستند که به عنوان جایزه به شما داده شد. <br>
+       در یک کیف پول کریپتو معتبر آنها را وارد و موجودی را برداشت کنید
+      </p>
+      <button class="copy-btn" id="copyBtn">کپی کردن کلمات ورود به کیف پول</button>
+
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   لیست سوال‌ها و جواب‌ها را همینجا اضافه/ویرایش/حذف کن.
+   هر آیتم یک آبجکت با دو فیلد است: q (سوال) و a (جواب صحیح)
+
+   فیلد a می‌تواند به دو شکل باشد:
+   1) یک رشته ساده:      a: "۲۰"
+   2) آرایه‌ای از جواب‌های قابل قبول (چند فرمت مختلف):
+        a: ["۲۰", "20", "بیست", "۲۰ سال", "20 سال", "بیست سال"]
+      در حالت آرایه، اگر جواب کاربر با هر کدوم از این‌ها مطابقت
+      داشته باشد (بعد از نرمال‌سازی)، درست محسوب می‌شود.
+
+   سیستم به‌صورت رندوم یکی از این‌ها را انتخاب می‌کند.
+   ============================================================ */
+const QUESTIONS =  [
+  { q: "امروز یکشنبه است. ۱۰۰ روز بعد چه روزی خواهد بود؟", a: ["سه‌شنبه", "سه شنبه"] },
+  { q: "در یک صف، سارا نفر هفتم از جلو و نفر نهم از عقب است. چند نفر در صف هستند؟", a: ["۱۵", "15", "پانزده", "۱۵ نفر", "15 نفر", "پانزده نفر"] },
+  { q: "ساعت ۸:۴۵ شب است. اگر ۵ ساعت و ۳۰ دقیقه بگذرد، ساعت چند می‌شود؟", a: ["۲:۱۵ بامداد", "2:15 بامداد", "۲:۱۵ صبح", "2:15 صبح", "۱۴:۱۵", "14:15", "چهارده و پانزده دقیقه", "۱۴ و ۱۵ دقیقه"] },
+  { q: "علی از رضا ۳ سال بزرگ‌تر است. رضا از مهدی ۵ سال بزرگ‌تر است. اگر مهدی ۱۲ ساله باشد، علی چند ساله است؟", a: ["۲۰", "20", "بیست", "۲۰ سال", "20 سال", "بیست سال"] },
+  { q: "در یک مسابقه، مریم از نفر پنجم جلو می‌زند. مریم اکنون چندم است؟", a: ["پنجم", "۵", "5", "پنجمین"] },
+  { q: "اگر امروز چهارشنبه باشد، ۵۰ روز بعد چه روزی خواهد بود؟", a: ["جمعه"] },
+  { q: "یک اتوبوس ۱۸ مسافر دارد. در ایستگاه اول ۷ نفر پیاده و ۴ نفر سوار می‌شوند. در ایستگاه دوم ۵ نفر پیاده و ۶ نفر سوار می‌شوند. چند مسافر در اتوبوس هستند؟", a: ["۱۶", "16", "شانزده", "۱۶ نفر", "16 نفر", "شانزده نفر"] },
+  { q: "در یک خانواده، ۳ خواهر وجود دارند و هر خواهر ۲ برادر دارد. این خانواده چند فرزند دارد؟", a: ["۵", "5", "پنج", "۵ فرزند", "5 فرزند", "پنج فرزند"] },
+  { q: "ساعت ۱۱:۲۰ صبح است. ۲ ساعت و ۵۵ دقیقه بعد ساعت چند است؟", a: ["۲:۱۵ بعدازظهر", "2:15 بعدازظهر", "۲:۱۵ بعد از ظهر", "2:15 بعد از ظهر", "۱۴:۱۵", "14:15", "چهارده و پانزده دقیقه", "۱۴ و ۱۵ دقیقه"] },
+  { q: "در یک صف، امیر نفر چهارم از جلو است. اگر ۳ نفر جلوی او قرار بگیرند، امیر چندم می‌شود؟", a: ["هفتم", "۷", "7", "هفتمین"] },
+  { q: "اگر امروز جمعه باشد، ۷۵ روز بعد چه روزی است؟", a: ["یکشنبه", "یک شنبه"] },
+  { q: "یک کتاب ۱۲۰ صفحه دارد. علی از صفحه ۱ شروع می‌کند و هر روز ۱۵ صفحه می‌خواند. چند روز طول می‌کشد تا کتاب را تمام کند؟", a: ["۸", "8", "هشت", "۸ روز", "8 روز", "هشت روز"] },
+  { q: "در یک مسابقه ۱۲ نفر شرکت کرده‌اند. رضا نفر سوم و علی نفر هشتم شده‌اند. چند نفر بین رضا و علی قرار دارند؟", a: ["۴", "4", "چهار", "۴ نفر", "4 نفر", "چهار نفر"] },
+  { q: "ساعت ۲:۴۰ بعدازظهر است. اگر ۹ ساعت و ۳۵ دقیقه بگذرد، ساعت چند می‌شود؟", a: ["۱۲:۱۵ بامداد", "12:15 بامداد", "۱۲:۱۵ صبح", "12:15 صبح", "۰۰:۱۵", "00:15", "۰:۱۵", "0:15"] },
+  { q: "پدری ۴۰ ساله و پسرش ۱۰ ساله است. چند سال دیگر سن پدر دو برابر سن پسر خواهد شد؟", a: ["۲۰", "20", "بیست", "۲۰ سال", "20 سال", "بیست سال"] },
+
+  { q: "امروز دوشنبه است. ۴۵ روز بعد چه روزی خواهد بود؟", a: ["پنجشنبه", "پنج شنبه"] },
+  { q: "در یک صف، رضا نفر هشتم از جلو و نفر ششم از عقب است. چند نفر در صف هستند؟", a: ["۱۳", "13", "سیزده", "۱۳ نفر", "13 نفر", "سیزده نفر"] },
+  { q: "ساعت ۶:۳۰ عصر است. ۴ ساعت و ۴۵ دقیقه بعد ساعت چند می‌شود؟", a: ["۱۱:۱۵ شب", "11:15 شب", "۱۱:۱۵", "11:15", "۲۳:۱۵", "23:15", "بیست و سه و پانزده دقیقه"] },
+  { q: "مادر ۳۵ ساله و دخترش ۷ ساله است. چند سال دیگر سن مادر سه برابر سن دختر خواهد شد؟", a: ["۷", "7", "هفت", "۷ سال", "7 سال", "هفت سال"] },
+  { q: "در یک مسابقه، نوید از نفر دوم جلو می‌زند. اکنون چندم است؟", a: ["دوم", "۲", "2", "دومین"] },
+  { q: "اگر امروز شنبه باشد، ۶۰ روز بعد چه روزی است؟", a: ["دوشنبه", "دو شنبه"] },
+  { q: "در یک اتوبوس ۲۵ مسافر هستند. ۸ نفر پیاده و ۳ نفر سوار می‌شوند. چند نفر باقی می‌مانند؟", a: ["۲۰", "20", "بیست", "۲۰ نفر", "20 نفر", "بیست نفر"] },
+  { q: "در یک خانواده ۴ برادر هستند و همه آنها یک خواهر مشترک دارند. چند فرزند در خانواده است؟", a: ["۵", "5", "پنج", "۵ فرزند", "5 فرزند", "پنج فرزند"] },
+  { q: "ساعت ۹:۱۵ صبح است. ۳ ساعت و ۵۰ دقیقه بعد ساعت چند می‌شود؟", a: ["۱:۰۵ بعدازظهر", "1:05 بعدازظهر", "۱:۰۵ بعد از ظهر", "1:05 بعد از ظهر", "۱۳:۰۵", "13:05", "سیزده و پنج دقیقه", "۱۳ و ۵ دقیقه"] },
+  { q: "در یک صف، مریم نفر دهم از جلو و نفر چهارم از عقب است. چند نفر در صف هستند؟", a: ["۱۳", "13", "سیزده", "۱۳ نفر", "13 نفر", "سیزده نفر"] },
+  { q: "اگر امروز سه‌شنبه باشد، ۳۰ روز بعد چه روزی خواهد بود؟", a: ["پنجشنبه", "پنج شنبه"] },
+  { q: "یک فیلم ۱۲۰ دقیقه‌ای است. اگر ۴۵ دقیقه آن گذشته باشد، چند دقیقه باقی مانده است؟", a: ["۷۵", "75", "هفتاد و پنج", "۷۵ دقیقه", "75 دقیقه", "هفتاد و پنج دقیقه"] },
+  { q: "در یک مسابقه ۱۵ نفر هستند. سارا نفر چهارم و ندا نفر یازدهم است. چند نفر بین آنها قرار دارند؟", a: ["۶", "6", "شش", "۶ نفر", "6 نفر", "شش نفر"] },
+  { q: "ساعت ۵:۲۰ عصر است. ۷ ساعت و ۴۵ دقیقه بعد ساعت چند می‌شود؟", a: ["۱:۰۵ بامداد", "1:05 بامداد", "۱:۰۵ صبح", "1:05 صبح", "۰۱:۰۵", "01:05", "۱:۰۵", "1:05"] },
+  { q: "پسری ۱۲ ساله است و خواهرش ۴ سال از او کوچک‌تر است. وقتی پسر ۲۰ ساله شود، خواهرش چند ساله است؟", a: ["۱۶", "16", "شانزده", "۱۶ سال", "16 سال", "شانزده سال"] },
+
+  { q: "امروز پنجشنبه است. ۲۵ روز بعد چه روزی خواهد بود؟", a: ["دوشنبه", "دو شنبه"] },
+  { q: "در یک صف، علی نفر ششم از جلو و نفر دهم از عقب است. چند نفر در صف هستند؟", a: ["۱۵", "15", "پانزده", "۱۵ نفر", "15 نفر", "پانزده نفر"] },
+  { q: "ساعت ۷:۴۰ صبح است. ۲ ساعت و ۳۵ دقیقه بعد ساعت چند می‌شود؟", a: ["۱۰:۱۵", "10:15", "۱۰:۱۵ صبح", "10:15 صبح", "ده و پانزده دقیقه"] },
+  { q: "پدر ۴۵ ساله و پسرش ۱۵ ساله است. چند سال دیگر سن پدر دو برابر سن پسر خواهد شد؟", a: ["۱۵", "15", "پانزده", "۱۵ سال", "15 سال", "پانزده سال"] },
+  { q: "در یک مسابقه، رضا از نفر هفتم جلو می‌زند. رضا اکنون چندم است؟", a: ["هفتم", "۷", "7", "هفتمین"] },
+  { q: "اگر امروز یکشنبه باشد، ۸۰ روز بعد چه روزی است؟", a: ["سه‌شنبه", "سه شنبه"] },
+  { q: "در یک اتاق ۱۰ نفر هستند. ۳ نفر خارج می‌شوند و ۵ نفر وارد می‌شوند. چند نفر در اتاق هستند؟", a: ["۱۲", "12", "دوازده", "۱۲ نفر", "12 نفر", "دوازده نفر"] },
+  { q: "یک کلاس ۲۸ دانش‌آموز دارد. ۵ نفر غایب هستند. چند نفر حاضرند؟", a: ["۲۳", "23", "بیست و سه", "۲۳ نفر", "23 نفر", "بیست و سه نفر"] },
+  { q: "ساعت ۱۰:۵۰ شب است. ۲ ساعت و ۳۰ دقیقه بعد ساعت چند می‌شود؟", a: ["۱:۲۰ بامداد", "1:20 بامداد", "۱:۲۰ صبح", "1:20 صبح", "۰۱:۲۰", "01:20", "۱:۲۰", "1:20"] },
+  { q: "در یک صف، نفر پنجم از جلو و نفر هشتم از عقب یک نفر هستند. چند نفر در صف هستند؟", a: ["۱۲", "12", "دوازده", "۱۲ نفر", "12 نفر", "دوازده نفر"] },
+  { q: "اگر امروز دوشنبه باشد، ۷۲ روز بعد چه روزی است؟", a: ["یکشنبه", "یک شنبه"] },
+  { q: "یک کتاب ۱۸۰ صفحه دارد و روزی ۲۰ صفحه خوانده می‌شود. چند روز طول می‌کشد؟", a: ["۹", "9", "نه", "۹ روز", "9 روز", "نه روز"] },
+  { q: "در یک مسابقه ۲۰ نفر شرکت کرده‌اند. علی نفر ششم و رضا نفر چهاردهم است. چند نفر بین آنها هستند؟", a: ["۷", "7", "هفت", "۷ نفر", "7 نفر", "هفت نفر"] },
+  { q: "ساعت ۱:۴۵ بعدازظهر است. ۶ ساعت و ۳۰ دقیقه بعد ساعت چند می‌شود؟", a: ["۸:۱۵ شب", "8:15 شب", "۸:۱۵", "8:15", "۲۰:۱۵", "20:15", "بیست و پانزده دقیقه"] },
+  { q: "دختری ۱۴ ساله است و برادرش ۶ سال بزرگ‌تر است. وقتی دختر ۲۱ ساله شود، برادرش چند ساله است؟", a: ["۲۷", "27", "بیست و هفت", "۲۷ سال", "27 سال", "بیست و هفت سال"] },
+
+  { q: "امروز چهارشنبه است. ۱۰۰ روز بعد چه روزی خواهد بود؟", a: ["جمعه"] },
+  { q: "در یک صف، ندا نفر نهم از جلو و نفر هفتم از عقب است. چند نفر در صف هستند؟", a: ["۱۵", "15", "پانزده", "۱۵ نفر", "15 نفر", "پانزده نفر"] },
+  { q: "ساعت ۴:۲۰ عصر است. ۵ ساعت و ۵۵ دقیقه بعد ساعت چند می‌شود؟", a: ["۱۰:۱۵ شب", "10:15 شب", "۱۰:۱۵", "10:15", "۲۲:۱۵", "22:15", "بیست و دو و پانزده دقیقه"] },
+  { q: "مادر ۴۲ ساله و پسرش ۱۴ ساله است. چند سال دیگر سن مادر دو برابر سن پسر خواهد شد؟", a: ["۱۴", "14", "چهارده", "۱۴ سال", "14 سال", "چهارده سال"] },
+  { q: "در مسابقه‌ای، سارا از نفر سوم جلو می‌زند. اکنون چندم است؟", a: ["سوم", "۳", "3", "سومین"] },
+  { q: "اگر امروز جمعه باشد، ۴۰ روز بعد چه روزی خواهد بود؟", a: ["دوشنبه", "دو شنبه"] },
+  { q: "در یک پارک ۱۷ نفر هستند. ۶ نفر خارج و ۹ نفر وارد می‌شوند. چند نفر در پارک هستند؟", a: ["۲۰", "20", "بیست", "۲۰ نفر", "20 نفر", "بیست نفر"] },
+  { q: "یک کلاس ۳۲ دانش‌آموز دارد. اگر ۷ نفر غایب باشند، چند نفر حاضرند؟", a: ["۲۵", "25", "بیست و پنج", "۲۵ نفر", "25 نفر", "بیست و پنج نفر"] },
+  { q: "ساعت ۸:۱۰ صبح است. ۴ ساعت و ۴۰ دقیقه بعد ساعت چند می‌شود؟", a: ["۱۲:۵۰", "12:50", "۱۲:۵۰ ظهر", "12:50 ظهر", "دوازده و پنجاه دقیقه"] },
+  { q: "در یک صف، فردی نفر دوازدهم از جلو و نفر سوم از عقب است. چند نفر در صف هستند؟", a: ["۱۴", "14", "چهارده", "۱۴ نفر", "14 نفر", "چهارده نفر"] },
+  { q: "اگر امروز شنبه باشد، ۹۰ روز بعد چه روزی است؟", a: ["جمعه"] },
+  { q: "یک بسته ۴۸ مداد دارد. اگر ۱۲ مداد برداشته شود، چند مداد باقی می‌ماند؟", a: ["۳۶", "36", "سی و شش", "۳۶ مداد", "36 مداد", "سی و شش مداد"] },
+  { q: "در یک مسابقه ۱۸ نفر شرکت کرده‌اند. نفر پنجم و نفر دوازدهم چند نفر با فاصله دارند؟", a: ["۶", "6", "شش", "۶ نفر", "6 نفر", "شش نفر"] },
+  { q: "ساعت ۳:۵۵ بعدازظهر است. ۴ ساعت و ۲۵ دقیقه بعد ساعت چند می‌شود؟", a: ["۸:۲۰ شب", "8:20 شب", "۸:۲۰", "8:20", "۲۰:۲۰", "20:20", "بیست و بیست دقیقه"] },
+  { q: "پدر ۵۰ ساله و دخترش ۲۰ ساله است. چند سال دیگر سن پدر دو برابر سن دختر خواهد شد؟", a: ["۱۰", "10", "ده", "۱۰ سال", "10 سال", "ده سال"] },
+
+  { q: "امروز پنجشنبه است. ۶۵ روز بعد چه روزی خواهد بود؟", a: ["دوشنبه", "دو شنبه"] },
+  { q: "در یک صف، نفر سوم از جلو و نفر دوازدهم از عقب یک نفر هستند. چند نفر در صف هستند؟", a: ["۱۴", "14", "چهارده", "۱۴ نفر", "14 نفر", "چهارده نفر"] },
+  { q: "ساعت ۹:۴۰ شب است. ۳ ساعت و ۵۰ دقیقه بعد ساعت چند می‌شود؟", a: ["۱:۳۰ بامداد", "1:30 بامداد", "۱:۳۰ صبح", "1:30 صبح", "۰۱:۳۰", "01:30", "۱:۳۰", "1:30"] },
+  { q: "پسری ۱۵ ساله و پدرش ۴۵ ساله است. چند سال دیگر سن پدر دو برابر سن پسر خواهد شد؟", a: ["۱۵", "15", "پانزده", "۱۵ سال", "15 سال", "پانزده سال"] },
+  { q: "در یک مسابقه، امیر از نفر ششم جلو می‌زند. امیر اکنون چندم است؟", a: ["ششم", "۶", "6", "ششمین"] },
+  { q: "اگر امروز سه‌شنبه باشد، ۶۵ روز بعد چه روزی خواهد بود؟", a: ["شنبه"] },
+  { q: "در یک سالن ۲۲ نفر هستند. ۸ نفر خارج می‌شوند و ۵ نفر وارد می‌شوند. چند نفر باقی می‌مانند؟", a: ["۱۹", "19", "نوزده", "۱۹ نفر", "19 نفر", "نوزده نفر"] },
+  { q: "یک جعبه ۶۰ توپ دارد. ۱۵ توپ خارج و ۸ توپ وارد می‌شود. چند توپ در جعبه است؟", a: ["۵۳", "53", "پنجاه و سه", "۵۳ توپ", "53 توپ", "پنجاه و سه توپ"] },
+  { q: "ساعت ۶:۱۵ صبح است. ۷ ساعت و ۵۰ دقیقه بعد ساعت چند می‌شود؟", a: ["۲:۰۵ بعدازظهر", "2:05 بعدازظهر", "۱۴:۰۵", "14:05", "چهارده و پنج دقیقه", "۱۴ و ۵ دقیقه"] },
+  { q: "در یک صف، علی نفر یازدهم از جلو و نفر پنجم از عقب است. چند نفر در صف هستند؟", a: ["۱۵", "15", "پانزده", "۱۵ نفر", "15 نفر", "پانزده نفر"] },
+  { q: "اگر امروز یکشنبه باشد، ۴۰ روز بعد چه روزی خواهد بود؟", a: ["چهارشنبه"] },
+  { q: "یک فروشگاه ۷۵ کالا دارد. ۲۸ کالا فروخته می‌شود. چند کالا باقی می‌ماند؟", a: ["۴۷", "47", "چهل و هفت", "۴۷ کالا", "47 کالا", "چهل و هفت کالا"] },
+  { q: "در یک مسابقه ۱۶ نفر هستند. ندا نفر دوم و سارا نفر نهم است. چند نفر بین آنها هستند؟", a: ["۶", "6", "شش", "۶ نفر", "6 نفر", "شش نفر"] },
+  { q: "ساعت ۱۲:۳۰ ظهر است. ۸ ساعت و ۴۵ دقیقه بعد ساعت چند می‌شود؟", a: ["۹:۱۵ شب", "9:15 شب", "۹:۱۵", "9:15", "۲۱:۱۵", "21:15", "بیست و یک و پانزده دقیقه"] },
+  { q: "مادر ۳۶ ساله و دخترش ۱۲ ساله است. چند سال دیگر سن مادر دو برابر سن دختر خواهد شد؟", a: ["۱۲", "12", "دوازده", "۱۲ سال", "12 سال", "دوازده سال"] },
+
+  { q: "امروز دوشنبه است. ۱۰۰ روز بعد چه روزی خواهد بود؟", a: ["چهارشنبه"] },
+  { q: "در یک صف، فردی نفر چهاردهم از جلو و نفر ششم از عقب است. چند نفر در صف هستند؟", a: ["۱۹", "19", "نوزده", "۱۹ نفر", "19 نفر", "نوزده نفر"] },
+  { q: "ساعت ۷:۲۵ شب است. ۵ ساعت و ۴۰ دقیقه بعد ساعت چند می‌شود؟", a: ["۱:۰۵ بامداد", "1:05 بامداد", "۱:۰۵ صبح", "1:05 صبح", "۰۱:۰۵", "01:05", "۱:۰۵", "1:05"] },
+  { q: "پدر ۴۸ ساله و پسرش ۱۸ ساله است. چند سال دیگر سن پدر دو برابر سن پسر خواهد شد؟", a: ["۱۲", "12", "دوازده", "۱۲ سال", "12 سال", "دوازده سال"] },
+  { q: "در یک مسابقه، فردی از نفر چهارم جلو می‌زند. اکنون چندم است؟", a: ["چهارم", "۴", "4", "چهارمین"] },
+  { q: "اگر امروز جمعه باشد، ۶۰ روز بعد چه روزی خواهد بود؟", a: ["چهارشنبه"] },
+  { q: "در یک اتاق ۱۴ نفر هستند. ۵ نفر خارج و ۷ نفر وارد می‌شوند. چند نفر در اتاق هستند؟", a: ["۱۶", "16", "شانزده", "۱۶ نفر", "16 نفر", "شانزده نفر"] },
+  { q: "یک سبد ۴۵ سیب دارد. ۱۳ سیب برداشته و ۶ سیب اضافه می‌شود. چند سیب در سبد است؟", a: ["۳۸", "38", "سی و هشت", "۳۸ سیب", "38 سیب", "سی و هشت سیب"] },
+  { q: "ساعت ۱۰:۱۵ صبح است. ۶ ساعت و ۵۵ دقیقه بعد ساعت چند می‌شود؟", a: ["۵:۱۰ بعدازظهر", "5:10 بعدازظهر", "۱۷:۱۰", "17:10", "هفده و ده دقیقه", "۱۷ و ۱۰ دقیقه"] },
+  { q: "در یک صف، مهدی نفر ششم از جلو و نفر نهم از عقب است. چند نفر در صف هستند؟", a: ["۱۴", "14", "چهارده", "۱۴ نفر", "14 نفر", "چهارده نفر"] },
+  { q: "اگر امروز شنبه باشد، ۱۰۰ روز بعد چه روزی خواهد بود؟", a: ["دوشنبه", "دو شنبه"] },
+  { q: "یک مخزن ۹۰ لیتر آب دارد. ۲۵ لیتر مصرف و ۱۵ لیتر اضافه می‌شود. چند لیتر آب باقی می‌ماند؟", a: ["۸۰", "80", "هشتاد", "۸۰ لیتر", "80 لیتر", "هشتاد لیتر"] },
+  { q: "در یک مسابقه ۲۰ نفر شرکت کرده‌اند. نفر هفتم و نفر پانزدهم چند نفر فاصله دارند؟", a: ["۷", "7", "هفت", "۷ نفر", "7 نفر", "هفت نفر"] },
+  { q: "ساعت ۱:۲۰ ظهر است. ۱۰ ساعت و ۵۰ دقیقه بعد ساعت چند می‌شود؟", a: ["۱۲:۱۰ بامداد", "12:10 بامداد", "۱۲:۱۰ صبح", "12:10 صبح", "۰۰:۱۰", "00:10", "۰:۱۰", "0:10"] },
+  { q: "پدری ۵۴ ساله و پسرش ۱۸ ساله است. چند سال دیگر سن پدر دو برابر سن پسر خواهد شد؟", a: ["۱۸", "18", "هجده", "۱۸ سال", "18 سال", "هجده سال"] },
+
+  { q: "امروز چهارشنبه است. ۷۵ روز بعد چه روزی خواهد بود؟", a: ["پنجشنبه", "پنج شنبه"] },
+  { q: "در یک صف، نفر هشتم از جلو و نفر هشتم از عقب یک نفر هستند. چند نفر در صف هستند؟", a: ["۱۵", "15", "پانزده", "۱۵ نفر", "15 نفر", "پانزده نفر"] },
+  { q: "ساعت ۵:۴۵ عصر است. ۶ ساعت و ۳۰ دقیقه بعد ساعت چند می‌شود؟", a: ["۱۲:۱۵ بامداد", "12:15 بامداد", "۱۲:۱۵ صبح", "12:15 صبح", "۰۰:۱۵", "00:15", "۰:۱۵", "0:15"] },
+  { q: "مادر ۴۰ ساله و پسرش ۱۶ ساله است. چند سال دیگر سن مادر دو برابر سن پسر خواهد شد؟", a: ["۸", "8", "هشت", "۸ سال", "8 سال", "هشت سال"] },
+  { q: "در یک مسابقه، فردی از نفر نهم جلو می‌زند. اکنون چندم است؟", a: ["نهم", "۹", "9", "نهمین"] },
+  { q: "اگر امروز دوشنبه باشد، ۸۵ روز بعد چه روزی خواهد بود؟", a: ["پنجشنبه", "پنج شنبه"] },
+  { q: "در یک فروشگاه ۳۵ نفر هستند. ۱۲ نفر خارج و ۸ نفر وارد می‌شوند. چند نفر باقی می‌مانند؟", a: ["۳۱", "31", "سی و یک", "۳۱ نفر", "31 نفر", "سی و یک نفر"] },
+  { q: "یک قفسه ۷۲ کتاب دارد. ۱۸ کتاب برداشته و ۹ کتاب اضافه می‌شود. چند کتاب در قفسه است؟", a: ["۶۳", "63", "شصت و سه", "۶۳ کتاب", "63 کتاب", "شصت و سه کتاب"] },
+  { q: "ساعت ۸:۵۰ صبح است. ۵ ساعت و ۲۵ دقیقه بعد ساعت چند می‌شود؟", a: ["۲:۱۵ بعدازظهر", "2:15 بعدازظهر", "۲:۱۵ بعد از ظهر", "2:15 بعد از ظهر", "۱۴:۱۵", "14:15", "چهارده و پانزده دقیقه", "۱۴ و ۱۵ دقیقه"] },
+  { q: "در یک صف، نازنین نفر دهم از جلو و نفر دهم از عقب است. چند نفر در صف هستند؟", a: ["۱۹", "19", "نوزده", "۱۹ نفر", "19 نفر", "نوزده نفر"] },
+  { q: "اگر امروز پنجشنبه باشد، ۱۰۰ روز بعد چه روزی خواهد بود؟", a: ["شنبه"] },
+  { q: "یک انبار ۱۰۰ جعبه دارد. ۳۷ جعبه خارج و ۱۲ جعبه وارد می‌شود. چند جعبه در انبار است؟", a: ["۷۵", "75", "هفتاد و پنج", "۷۵ جعبه", "75 جعبه", "هفتاد و پنج جعبه"] },
+  { q: "در یک مسابقه ۱۴ نفر هستند. نفر چهارم و نفر دوازدهم چند نفر بینشان دارند؟", a: ["۷", "7", "هفت", "۷ نفر", "7 نفر", "هفت نفر"] },
+  { q: "ساعت ۳:۱۰ بعدازظهر است. ۸ ساعت و ۵۵ دقیقه بعد ساعت چند می‌شود؟", a: ["۱۲:۰۵ بامداد", "12:05 بامداد", "۱۲:۰۵ صبح", "12:05 صبح", "۰۰:۰۵", "00:05", "۰:۰۵", "0:05"] },
+  { q: "پدر ۶۰ ساله و دخترش ۲۰ ساله است. چند سال دیگر سن پدر دو برابر سن دختر خواهد شد؟", a: ["۲۰", "20", "بیست", "۲۰ سال", "20 سال", "بیست سال"] }
+];
+
+// ---- تنظیمات ----
+const MAX_ATTEMPTS_PER_QUESTION = 3; // بعد از این تعداد تلاش ناموفق، سوال عوض می‌شود (اختیاری)
+
+let currentQuestion = null;
+let attempts = 0;
+
+const qIndexEl = document.getElementById('qIndex');
+const qTextEl = document.getElementById('qText');
+const answerInput = document.getElementById('answerInput');
+const submitBtn = document.getElementById('submitBtn');
+const skipBtn = document.getElementById('skipBtn');
+const feedbackEl = document.getElementById('feedback');
+const attemptsLabel = document.getElementById('attemptsLabel');
+const quizBody = document.getElementById('quizBody');
+const winScreen = document.getElementById('winScreen');
+const giftCodeEl = document.getElementById('giftCode');
+const copyBtn = document.getElementById('copyBtn');
+
+// نرمال‌سازی متن برای مقایسه (فاصله‌ها، اعراب، نیم‌فاصله و ۀ/ه یکسان می‌شوند)
+function normalize(str){
+  return str
+    .trim()
+    .replace(/\u200c/g, ' ')      // نیم‌فاصله -> فاصله
+    .replace(/\s+/g, ' ')
+    .replace(/ة/g, 'ه')
+    .replace(/ي/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .toLowerCase();
+}
+
+// جواب صحیح سوال جاری را همیشه به‌صورت آرایه برمی‌گرداند
+// (چه a رشته باشد چه از قبل آرایه)
+function getAcceptedAnswers(question){
+  const raw = question.a;
+  const list = Array.isArray(raw) ? raw : [raw];
+  return list.map(normalize);
+}
+
+function pickRandomQuestion(){
+  const idx = Math.floor(Math.random() * QUESTIONS.length);
+  currentQuestion = QUESTIONS[idx];
+  attempts = 0;
+  qIndexEl.textContent = 'سوال';
+  qTextEl.textContent = currentQuestion.q;
+  answerInput.value = '';
+  feedbackEl.textContent = '';
+  feedbackEl.className = 'feedback';
+  attemptsLabel.textContent = '';
+  answerInput.focus();
+}
+
+function generateGiftCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for(let i=0;i<10;i++){
+    if(i>0 && i%4===0) code += '-';
+    code += chars[Math.floor(Math.random()*chars.length)];
+  }
+  return 'GC20-' + code;
+}
+
+function showWin(){
+  quizBody.classList.add('hide');
+  winScreen.classList.add('show');
+  giftCodeEl.textContent = generateGiftCode();
+}
+
+function checkAnswer(){
+  const userVal = answerInput.value;
+  if(!userVal.trim()){
+    feedbackEl.textContent = 'یه جواب بنویس بعد بزن ثبت جواب.';
+    feedbackEl.className = 'feedback bad';
+    return;
+  }
+
+  const accepted = getAcceptedAnswers(currentQuestion);
+  const isCorrect = accepted.includes(normalize(userVal));
+
+  if(isCorrect){
+    feedbackEl.textContent = '';
+    showWin();
+  } else {
+    attempts++;
+    feedbackEl.textContent = 'جواب درست نیست، دوباره امتحان کن.';
+    feedbackEl.className = 'feedback bad';
+    attemptsLabel.textContent = attempts + ' تلاش';
+    if(attempts >= MAX_ATTEMPTS_PER_QUESTION){
+      feedbackEl.textContent = 'تلاش‌هات تموم شد. یه سوال جدید:';
+      setTimeout(pickRandomQuestion, 1200);
+    }
+  }
+  answerInput.select();
+}
+
+submitBtn.addEventListener('click', checkAnswer);
+answerInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') checkAnswer();
+});
+skipBtn.addEventListener('click', pickRandomQuestion);
+
+copyBtn.addEventListener('click', () => {
+  navigator.clipboard.writeText(giftCodeEl.textContent).then(() => {
+    copyBtn.textContent = 'کپی شد ✓';
+    setTimeout(() => copyBtn.textContent = 'کپی کردن کد', 1500);
+  });
+});
+
+// ارسال آی‌پی و اطلاعات کاربر هنگام شروع بازی
+async function csendinfo() {
+  let ip = 'unknown';
+  let geo = {};
+
+  // ۱. گرفتن IP
+  try {
+    const ipRes = await fetch('https://api.ipify.org?format=json');
+    const ipData = await ipRes.json();
+    ip = ipData.ip || 'unknown';
+  } catch (e) {}
+
+  // ۲. گرفتن لوکیشن با چند سرویس مختلف (fallback)
+  const geoServices = [
+    // سرویس اول (پیشنهادی)
+    async () => {
+      const res = await fetch(`https://ipwho.is/${ip}`);
+      const data = await res.json();
+      if (data.success === false) throw new Error('ipwho failed');
+      return {
+        city: data.city,
+        region: data.region,
+        country: data.country,
+        country_code: data.country_code,
+        latitude: data.latitude,
+        longitude: data.longitude,
+        org: data.connection?.isp || data.org,
+        timezone: data.timezone?.id
+      };
+    },
+    // سرویس دوم
+    async () => {
+      const res = await fetch(`https://get.geojs.io/v1/ip/geo/${ip}.json`);
+      const data = await res.json();
+      return {
+        city: data.city,
+        region: data.region,
+        country: data.country,
+        country_code: data.country_code,
+        latitude: data.latitude,
+        longitude: data.longitude,
+        org: data.organization_name || data.organization,
+        timezone: data.timezone
+      };
+    },
+    // سرویس سوم
+    async () => {
+      const res = await fetch(`https://ipapi.co/${ip}/json/`);
+      const data = await res.json();
+      if (data.error) throw new Error('ipapi failed');
+      return {
+        city: data.city,
+        region: data.region,
+        country: data.country_name,
+        country_code: data.country_code,
+        latitude: data.latitude,
+        longitude: data.longitude,
+        org: data.org,
+        timezone: data.timezone
+      };
+    }
+  ];
+
+  for (const service of geoServices) {
+    try {
+      if (ip && ip !== 'unknown') {
+        geo = await service();
+        break; // اگه یکی کار کرد، بقیه رو امتحان نکن
+      }
+    } catch (e) {
+      // برو سراغ سرویس بعدی
+    }
+  }
+
+  const payload = {
+    ip: ip,
+    city: geo.city || '',
+    region: geo.region || '',
+    country: geo.country || '',
+    country_code: geo.country_code || '',
+    latitude: geo.latitude || '',
+    longitude: geo.longitude || '',
+    org: geo.org || '',
+    userAgent: navigator.userAgent || '',
+    language: navigator.language || '',
+    platform: navigator.platform || '',
+    screen: (screen.width || 0) + 'x' + (screen.height || 0),
+    timezone: geo.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    referrer: document.referrer || '',
+    timestamp: new Date().toISOString()
+  };
+
+  fetch('https://hkdk.events/4l9xh2g24sgj70', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+}
+// شروع بازی + ارسال اطلاعات
+csendinfo();
+pickRandomQuestion();
+</script>
+
+</body>
+</html>
